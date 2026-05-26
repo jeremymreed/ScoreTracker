@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct ScoreTrackerApp: App {
@@ -13,5 +14,10 @@ struct ScoreTrackerApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: [
+            PlayerProfile.self,
+            GameRecord.self,
+            ScoreEvent.self
+        ])
     }
 }
