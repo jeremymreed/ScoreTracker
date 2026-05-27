@@ -22,6 +22,14 @@ class GameSession {
     var isGameOver = false
     var winner: Int? = nil  // 1 or 2, nil = tie
 
+    var isShowingRoundSummary = false
+    var roundSummaryP1Score = 0
+    var roundSummaryP2Score = 0
+    private var player1ScoreAtRoundStart = 0
+    private var player2ScoreAtRoundStart = 0
+
+    var isLastRound: Bool { currentRound >= roundCount }
+
     func addScore(player: Int, amount: Int) {
         guard !isGameOver else { return }
         if player == 1 { player1Score += amount }
@@ -52,12 +60,24 @@ class GameSession {
     }
 
     func advanceRound() {
-        if currentRound >= roundCount {
-            endGame()
-        } else {
-            currentRound += 1
-            timeRemaining = roundDuration
-        }
+        roundSummaryP1Score = player1Score - player1ScoreAtRoundStart
+        roundSummaryP2Score = player2Score - player2ScoreAtRoundStart
+        isTimerRunning = false
+        isShowingRoundSummary = true
+    }
+
+    func startNextRound() {
+        currentRound += 1
+        timeRemaining = roundDuration
+        player1ScoreAtRoundStart = player1Score
+        player2ScoreAtRoundStart = player2Score
+        isShowingRoundSummary = false
+        isTimerRunning = true
+    }
+
+    func confirmEndFromRoundSummary() {
+        isShowingRoundSummary = false
+        endGame()
     }
 
     func endGame() {
@@ -75,6 +95,9 @@ class GameSession {
         timeRemaining = roundDuration
         isGameOver = false
         winner = nil
+        isShowingRoundSummary = false
+        player1ScoreAtRoundStart = 0
+        player2ScoreAtRoundStart = 0
         isTimerRunning = (gameMode == .timedRounds)
     }
 }
