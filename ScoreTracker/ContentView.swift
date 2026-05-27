@@ -8,14 +8,15 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var session = GameSession()
+    @State private var isGameStarted = false
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        if isGameStarted {
+            GameView(session: session, onNewGame: { isGameStarted = false })
+        } else {
+            SetupView(session: session, onStart: { isGameStarted = true })
         }
-        .padding()
     }
 }
 
