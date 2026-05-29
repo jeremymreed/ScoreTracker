@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ContentView: View {
-    @Bindable private var scorekeeper = Scorekeeper()
+    @State private var scorekeeper = Scorekeeper()
     @State private var isResetConfirmationPresented = false
 
     var body: some View {
