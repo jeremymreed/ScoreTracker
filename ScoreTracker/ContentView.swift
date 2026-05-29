@@ -8,12 +8,10 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var scorekeeper = Scorekeeper()
+    @Bindable private var scorekeeper = Scorekeeper()
     @State private var isResetConfirmationPresented = false
 
     var body: some View {
-        @Bindable var scorekeeper = scorekeeper
-
         NavigationStack {
             VStack {
                 ScoreSummary(
