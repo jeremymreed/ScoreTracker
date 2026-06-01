@@ -1,0 +1,56 @@
+  1. Is the target score required for every game, or can a game run indefinitely until manually ended?
+    -- A game can run indefinitely.  For games that do not have a target score, let the user indicate the winner of the game.
+       This can result in players 'winning' the game even though their score is lower.  Don't worry about this.
+
+  2. Should the setup screen select existing players, create new players inline, and prevent a player from competing against
+     themselves?
+    -- The user can select existing players, and create new players inline by entering a name of a player that doesn't exist.
+       Players should be prevented from competing against themselves.
+
+  3. Are player names unique? If a profile is renamed, should old match history show the new name or preserve the name used at the
+     time?
+   -- Player names are not unique.  Use a UUID to uniquly identify each player.
+
+  4. When a game reaches its target, should scoring lock immediately until the user starts a new game?
+    -- A "Game Won" screen should come up, with some fancy animation with a message about who won the game, and give the user
+       the option to start a new game.
+
+  5. Should the winning celebration be subtle and professional, such as a brief animation with a result sheet, or more energetic
+     with confetti?
+    -- Animated with confetti.
+
+  6. Should “Reset Game” return to setup and discard the active score after confirmation?
+    -- Yes.
+
+  7. Should users be able to manually end and save an indefinite game?
+    -- Yes.
+
+  8. When historical results are edited or deleted, should player win/loss records be recalculated automatically?
+    -- Yes.
+
+  9. Should profile deletion be allowed only when the player has no match history, or should deleting a profile preserve
+     historical results?
+    -- Player profiles can only be deleted if they have no games in their history.  All games that they have been in would
+       need to deleted first.
+
+  10. For navigation, does this structure fit: Scoreboard, History, Players, and Settings tabs?
+    -- Yes.
+
+  11. For CloudKit, should I configure the iCloud capability and container in the project, assuming your Apple developer account
+     will supply signing?
+    -- Yes.
+
+  12. You answered “no” for accessibility. I will still include baseline platform accessibility: VoiceOver labels, Dynamic Type,
+     sufficient contrast, Reduce Motion handling, and keyboard usability on macOS. That is necessary for a polished Apple-platform
+     app. Is that acceptable?
+    -- Ok, that's fine.
+
+  13. Portrait-only works for iPhone and iPad. On macOS, should the scoreboard use a compact portrait-like window, or expand into
+     a wider two-column layout?
+    -- Expand into a wider two-column layout.
+
+  14. Do you want the app to launch into setup every time, or return to the scoreboard if an unfinished active game exists after
+     an app restart?
+    -- The starting screen should have two buttons.  One to start a new game, that launches the game setup dialog.  The other
+       button is a history button, which shows a list of all previous games.  Selecting a game in this list should send the
+       user to a game summary screen with the player names, their scores, and who won.

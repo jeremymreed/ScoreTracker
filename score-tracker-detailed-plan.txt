@@ -1,0 +1,550 @@
+ScoreTracker Detailed Product and Implementation Plan
+=====================================================
+
+Status
+------
+
+This plan is ready for review before implementation.
+
+ScoreTracker will be a focused, polished score-keeping app for exactly two
+players. It will prioritize quick casual use while preserving completed-game
+history and lightweight player statistics. The app will support macOS, iPhone,
+and iPad using a shared SwiftUI codebase.
+
+
+1. Product Goals
+----------------
+
+- Make starting and scoring a casual two-player game fast and obvious.
+- Support generic games rather than sport-specific rules.
+- Allow scores to be incremented or decremented by one, including below zero.
+- Allow either an optional target score or an indefinite game.
+- Preserve player profiles, completed-game history, and win/loss statistics.
+- Sync persisted data through SwiftData and CloudKit while remaining usable
+  offline.
+- Use a minimalist, professional visual language with modern Liquid Glass
+  styling.
+
+
+2. Explicit Scope
+-----------------
+
+Included:
+
+- Exactly two players per game.
+- A single active or paused unfinished game at a time.
+- Existing-player selection and inline player creation during setup.
+- Optional target score.
+- Automatic completion when a target score is reached.
+- Manual completion for games without a target score.
+- Manual winner selection for indefinite games, regardless of score.
+- Dedicated increment and decrement controls.
+- Pause, resume, reset, and end-game flows.
+- Confetti celebration after a win.
+- Completed-game history.
+- Historical-game editing and deletion.
+- Player profiles with computed win/loss records.
+- Player creation and deletion when deletion is permitted.
+- System, light, and dark appearance preferences.
+- Sound effects and haptics where supported.
+- Localization infrastructure.
+- Baseline accessibility support.
+
+Excluded:
+
+- Teams or more than two players.
+- Sport-specific rules, sets, matches, win-by-two rules, serving rules, or
+  possession tracking.
+- Timers, overtime rules, and sudden-death rules.
+- Undo and redo.
+- Gesture-based scoring.
+- Multiple concurrent active games.
+- Search and filtering.
+- Export and sharing.
+- Custom themes, custom player colors, avatars, photos, or presets.
+- Live Activities, widgets, Apple Watch, Siri, Shortcuts, external-display
+  support, and StandBy-specific features.
+- Monetization.
+- App Store distribution work.
+
+
+3. Navigation
+-------------
+
+Use four top-level tabs:
+
+1. Scoreboard
+2. History
+3. Players
+4. Settings
+
+The Scoreboard tab is state-driven:
+
+- With no unfinished game, it acts as the home screen and shows New Game and
+  History actions.
+- With an active game, it shows the live scoring interface.
+- With a paused game, it shows a resume state with Resume Game, Discard Game,
+  and History actions.
+
+Only one unfinished game may exist. If a user attempts to start a new game
+while one is active or paused, require confirmation that the unfinished game
+will be discarded.
+
+
+4. New Game Setup
+-----------------
+
+Present game setup as a sheet or platform-appropriate dialog.
+
+Fields:
+
+- Player 1 selector.
+- Player 2 selector.
+- Optional target-score field.
+
+Player selection behavior:
+
+- Allow selection from existing profiles.
+- Allow inline profile creation by entering a name that does not match the
+  intended existing profile.
+- Allow duplicate display names because profiles are identified by UUID.
+- Disambiguate duplicate names in selection UI with secondary metadata such as
+  creation date or win/loss record.
+- Prevent the same player UUID from being selected for both sides.
+- Require non-empty player names after trimming whitespace.
+
+Target-score behavior:
+
+- The target score is optional.
+- When present, it must be a valid integer.
+- The game completes automatically as soon as either score equals the target.
+- When omitted, the game continues until ended manually.
+
+The Start Game action is enabled only when setup is valid.
+
+
+5. Live Scoreboard
+------------------
+
+The scoreboard should feel like a dedicated scoring surface rather than a
+dashboard.
+
+Shared behavior:
+
+- Show both player names prominently.
+- Use orange for Player 1 identity treatment.
+- Use blue for Player 2 identity treatment.
+- Show a large score for each player.
+- Provide dedicated plus and minus buttons for each player.
+- Change scores only in increments of one.
+- Permit negative scores.
+- Provide Pause Game, Reset Game, and End Game commands.
+- Play a restrained sound and haptic response after score changes when enabled
+  and supported by the platform.
+- Keep controls accessible with VoiceOver labels and clear focus behavior.
+
+Platform layout:
+
+- iPhone and iPad portrait: use a vertically organized scoreboard that gives
+  each player a large, stable scoring region.
+- macOS: use a wider two-column layout with one player on each side.
+- Use responsive SwiftUI layout APIs rather than UIKit screen-size queries.
+- Keep the interface usable with Dynamic Type and keyboard navigation.
+
+Pause:
+
+- Pause preserves the unfinished game and returns the Scoreboard tab to its
+  paused-game state.
+- Resume restores the exact player selections, scores, and optional target.
+- App relaunch also preserves and exposes the paused or active game for resume.
+
+Reset:
+
+- Reset requires confirmation.
+- Reset discards the unfinished game without recording a completed result.
+- After reset, return to the Scoreboard home state.
+
+Manual completion:
+
+- For an indefinite game, End Game presents a winner selector.
+- Either player may be selected as winner regardless of score.
+- For a target-score game, automatic completion is the normal path.
+
+
+6. Completion And Celebration
+-----------------------------
+
+When a winner is selected or detected:
+
+- Mark the game completed.
+- Persist the final scores, winner, and completion timestamp.
+- Present a Game Won screen.
+- Show an animated confetti celebration.
+- Display the winner's name and both final scores.
+- Offer New Game and Done actions.
+
+Accessibility:
+
+- Respect Reduce Motion.
+- Replace confetti with a restrained visual transition when Reduce Motion is
+  enabled.
+- Ensure the result remains fully understandable without animation, sound, or
+  color alone.
+
+
+7. History
+----------
+
+History lists completed games newest first.
+
+Each row should show:
+
+- Both player-name snapshots.
+- Final scores.
+- Winner.
+- Completion date.
+
+Selecting a row opens a summary view showing:
+
+- Both players.
+- Both final scores.
+- Winner.
+- Completion date.
+- Edit and Delete actions.
+
+Editing:
+
+- Allow correction of both scores.
+- Allow correction of the winner.
+- Keep player relationships unchanged in the initial version.
+- Recalculate profile win/loss statistics automatically because statistics are
+  derived from completed games.
+
+Deletion:
+
+- Require confirmation.
+- Remove the historical game.
+- Recalculate profile win/loss statistics automatically.
+
+
+8. Player Profiles
+------------------
+
+The Players tab shows all profiles and their lightweight statistics.
+
+Each profile contains:
+
+- Stable UUID.
+- Display name.
+- Creation timestamp.
+- Computed wins.
+- Computed losses.
+
+Player details should show:
+
+- Name.
+- Wins.
+- Losses.
+- Related completed-game history.
+- Delete action when permitted.
+
+Deletion rules:
+
+- A player profile may be deleted only when it has no related games.
+- If related games exist, explain that those games must be deleted first.
+
+Profile renaming:
+
+- Include profile renaming in the initial implementation.
+- Completed games must preserve player-name snapshots so historical results
+  remain stable after a rename.
+
+
+9. Settings
+-----------
+
+The Settings tab contains:
+
+- Appearance picker: System, Light, Dark.
+- Sound-effects toggle.
+- Haptics toggle on supported platforms.
+
+Persist these preferences locally. Appearance should apply across the app.
+
+
+10. Persistence Model
+---------------------
+
+Use SwiftData with CloudKit-compatible schema design.
+
+Player model:
+
+- id: UUID with a default value.
+- name: String with a default value.
+- createdAt: Date with a default value.
+- gamesAsPlayerOne: optional relationship.
+- gamesAsPlayerTwo: optional relationship.
+- gamesWon: optional relationship if a direct relationship is useful.
+
+Game model:
+
+- id: UUID with a default value.
+- playerOne: optional Player relationship.
+- playerTwo: optional Player relationship.
+- playerOneNameSnapshot: String with a default value.
+- playerTwoNameSnapshot: String with a default value.
+- playerOneScore: Int with a default value.
+- playerTwoScore: Int with a default value.
+- winner: optional Player relationship.
+- winnerNameSnapshot: String with a default value.
+- targetScore: optional Int.
+- lifecycleState: persisted value representing active, paused, or completed.
+- createdAt: Date with a default value.
+- completedAt: optional Date.
+
+CloudKit compatibility rules:
+
+- Do not use @Attribute(.unique).
+- Give model properties default values or make them optional.
+- Mark relationships optional.
+- Use UUID identity in application logic.
+
+Statistics:
+
+- Derive wins and losses from completed games.
+- Do not persist redundant counters.
+- Historical edits and deletions therefore update statistics automatically.
+
+Unfinished-game policy:
+
+- Enforce at most one active or paused game in application logic.
+- Preserve unfinished games through app relaunch and CloudKit persistence.
+- Do not support simultaneous editing across devices. If synced state changes
+  externally, reload the latest persisted state conservatively.
+
+
+11. CloudKit And Offline Behavior
+---------------------------------
+
+- Configure SwiftData persistence with CloudKit support.
+- Add the iCloud capability and CloudKit container entitlement.
+- Assume the user's Apple developer account will supply signing and container
+  access.
+- Keep the app functional offline using the local SwiftData store.
+- Allow CloudKit to sync when connectivity returns.
+- Do not build real-time collaborative scoring or conflict-resolution UI.
+
+
+12. Localization
+----------------
+
+- Add Localizable.xcstrings.
+- Add user-facing text as manually managed symbol keys.
+- Access localized text through generated symbols where supported.
+- Keep the initial catalog ready for additional languages.
+- Avoid embedding user-facing strings directly throughout feature views.
+
+
+13. Accessibility
+-----------------
+
+Implement baseline platform accessibility even though advanced accessibility
+features are outside the product scope.
+
+- Add meaningful VoiceOver labels and values for scoring controls.
+- Ensure controls are understandable without relying only on orange or blue.
+- Support Dynamic Type without clipped labels or overlapping controls.
+- Respect Reduce Motion for confetti and transitions.
+- Maintain sufficient contrast in light and dark appearance modes.
+- Provide keyboard navigation and keyboard-operable scoring on macOS.
+- Use appropriately sized touch targets on iPhone and iPad.
+
+
+14. Architecture And Folder Layout
+----------------------------------
+
+Use feature folders and separate types into separate Swift files.
+
+ScoreTracker/
+  App/
+    ScoreTrackerApp.swift
+    AppRootView.swift
+    AppTab.swift
+  Models/
+    Player.swift
+    Game.swift
+    GameLifecycleState.swift
+  Persistence/
+    PersistenceController.swift
+    GameRepository.swift
+  Features/
+    Scoreboard/
+      ScoreboardView.swift
+      ScoreboardViewModel.swift
+      ScoreboardHomeView.swift
+      PausedGameView.swift
+    GameSetup/
+      GameSetupView.swift
+      GameSetupViewModel.swift
+      PlayerSelectorView.swift
+    Celebration/
+      CelebrationView.swift
+      ConfettiView.swift
+    History/
+      HistoryListView.swift
+      GameSummaryView.swift
+      EditGameView.swift
+    Players/
+      PlayerListView.swift
+      PlayerDetailView.swift
+    Settings/
+      SettingsView.swift
+      AppearancePreference.swift
+  Shared/
+    Feedback/
+      FeedbackController.swift
+    Components/
+      PlayerScorePanel.swift
+  Resources/
+    Localizable.xcstrings
+
+Architecture guidelines:
+
+- Use SwiftUI throughout.
+- Avoid UIKit unless a platform feature cannot reasonably be implemented
+  otherwise.
+- Use @Observable @MainActor view models for setup and live-game state.
+- Pass owned shared state with @State and expose bindings with @Bindable or
+  environment values.
+- Keep persistence responsibilities outside feature views.
+- Prefer modern Swift concurrency APIs.
+- Use modern SwiftUI navigation, presentation, scrolling, styling, and
+  observation APIs.
+- Target Swift 6.2 or later and iOS 26 or later.
+- Use Liquid Glass styling where it improves hierarchy and interaction without
+  reducing scoreboard legibility.
+
+
+15. Project Configuration
+-------------------------
+
+The current project is a minimal macOS-only SwiftUI scaffold. Implementation
+must convert it into a multiplatform SwiftUI app.
+
+Required configuration work:
+
+- Add iPhone and iPad support.
+- Retain macOS support.
+- Set appropriate modern deployment targets.
+- Set Swift language mode to Swift 6.2 or later.
+- Add SwiftData and CloudKit configuration.
+- Add iCloud capability and CloudKit entitlements.
+- Add localization resources.
+- Add unit-test target if one is not already present.
+
+
+16. Implementation Sequence
+---------------------------
+
+Phase 1: Project foundation
+
+- Convert the target to multiplatform.
+- Configure modern deployment targets and Swift language mode.
+- Add entitlements, localization resources, and SwiftData container setup.
+- Establish the feature-folder structure and app root navigation.
+
+Phase 2: Persistence and domain logic
+
+- Add CloudKit-compatible Player and Game models.
+- Add repository operations for setup, scoring, pause, resume, reset,
+  completion, history editing, deletion, and player deletion validation.
+- Add computed win/loss queries.
+- Enforce the single unfinished-game invariant.
+
+Phase 3: Primary experience
+
+- Build Scoreboard home, setup, active scoreboard, and paused-game views.
+- Add target-based completion and manual winner selection.
+- Add platform-adaptive iPhone, iPad, and macOS layouts.
+- Add sound and haptic feedback.
+
+Phase 4: Supporting features
+
+- Build celebration flow with Reduce Motion fallback.
+- Build History list, summary, editing, and deletion.
+- Build Players list, details, creation, statistics, and guarded deletion.
+- Build Settings for appearance and feedback preferences.
+
+Phase 5: Polish
+
+- Apply Liquid Glass styling carefully.
+- Add localization keys.
+- Complete accessibility labels, focus behavior, contrast checks, and keyboard
+  support.
+- Verify empty states, confirmations, validation messages, and offline
+  behavior.
+
+
+17. Verification
+----------------
+
+Build and code verification:
+
+- Build the project using Xcode MCP after implementation.
+- Inspect build errors and warnings.
+- Check Xcode Issue Navigator.
+- Run SwiftLint if installed.
+
+Preview verification:
+
+- Render previews for Scoreboard home.
+- Render setup with existing players and duplicate display names.
+- Render active scoreboard on narrow iPhone, iPad portrait, and wide macOS.
+- Render paused-game state.
+- Render celebration with normal motion and Reduce Motion.
+- Render History list and game summary.
+- Render Players list and player detail.
+- Render Settings in light and dark modes.
+
+Behavior verification:
+
+- Create profiles inline during setup.
+- Prevent selecting the same UUID twice.
+- Increment and decrement both players, including below zero.
+- Complete a target-score game automatically.
+- Manually complete an indefinite game and choose either winner.
+- Pause, relaunch, and resume a game.
+- Confirm that only one unfinished game can exist.
+- Reset and discard an unfinished game after confirmation.
+- Save completed history automatically.
+- Edit and delete historical games.
+- Confirm computed win/loss totals after edits and deletions.
+- Prevent deleting profiles with related games.
+- Delete unused profiles.
+- Verify appearance preference persistence.
+- Verify sound and haptic toggles where supported.
+- Verify offline local persistence and CloudKit-compatible schema constraints.
+
+Unit-test coverage:
+
+- Scoring increments and decrements.
+- Negative scores.
+- Target-based completion.
+- Manual winner selection.
+- Pause and resume lifecycle.
+- Reset behavior.
+- Single unfinished-game invariant.
+- Statistics recalculation after history editing and deletion.
+- Player deletion restrictions.
+
+
+18. Review Decisions
+--------------------
+
+Confirmed:
+
+- Exactly one unfinished game may exist at a time.
+- An unfinished game may be paused and resumed.
+- Relaunching the app must preserve the unfinished game for resume.
+
+- Profile renaming is included in the initial implementation.

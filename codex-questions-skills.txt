@@ -1,0 +1,223 @@
+  Core Use Case
+
+  1. What kinds of games should this support? Examples: ping pong, pool, cards, board games, tennis-style sets, generic points.
+    -- Generic score keeper.  Negative scores should be allowed.  THe user should be able to increment or decrement scores by 1.
+
+  2. Is this strictly for exactly two players, or should the architecture leave room for teams/more players later?
+    -- Two players only.
+
+  3. Should the app be optimized for quick casual use, serious match tracking, or both?
+    -- Quick casual use.
+
+  4. Is the primary use on iPhone, iPad, or both?
+    -- macOS, iPhone, and iPad.
+
+  5. Should it work well in landscape mode, portrait mode, or both?
+     -- Portrait mode only is ok.
+
+  Scoring Rules
+  6. Is scoring always “tap to increment/decrement,” or do you want configurable scoring rules?
+    -- Tap to increment / decrement.
+
+  7. Should users be able to set a target score, such as first to 11, 21, or custom?
+    -- Yes.
+  8. Should the app support “win by 2”?
+    -- No.
+
+  9. Should it support sets/games/matches, like best of 3 or best of 5?
+    -- No.
+
+  10. Should it support serving rules, side changes, or possession tracking?
+    -- No.
+
+  11. Do you need timers, shot clocks, turn timers, or elapsed match time?
+    -- No.
+
+  12. Should ties, overtime, sudden death, or deuce-style rules exist?
+    -- No.
+
+  13. Should scoring support positive-only scores, or can scores go negative for some games?
+    -- Scores can be negative.
+
+  Player Experience
+  14. Should player names be editable directly on the scoreboard?
+    -- No.  This should be done on a set up style dialog before a game starts.
+
+  15. Should players have colors, icons, photos, or avatars?
+    -- No.
+
+  16. Should the app remember frequent players?
+    -- Yes.  A record of every player should be kept, along with their win/loss statistics.
+
+  17. Should it track player history and win/loss records?
+    -- Yes.
+
+  18. Should there be profiles, or is that too much overhead?
+    -- Yes.
+
+  19. Do you want player-specific stats, like average score, longest streak, or comeback wins?
+    -- No.  Just track their wins and losses.
+
+  Interaction Design
+  20. What should the main score screen feel like: giant tap targets, compact dashboard, scoreboard-style, game controller-style,
+  or something else?
+     -- Scoreboard style.
+
+  21. Should tapping a player’s score add a point?
+    -- No.  There will be separate + and - buttons for incrementing and decrementing the score.
+
+  22. Should there be dedicated +, -, reset, undo, and redo controls?
+     -- No.  There should be dedicated +, - controls.  There should be a reset game button that discards the game's results, and starts a new one from scratch.
+
+  23. Is undo/redo important?
+     -- No.
+
+  24. Should accidental taps require confirmation, haptic feedback, or easy reversal?
+     -- No.
+
+  25. Should there be gesture controls, such as swipe down to subtract or long-press for options?
+     -- No.
+
+  26. Should the app support external display / AirPlay-style scoreboard presentation?
+     -- No.
+
+  27. Should the app have sound effects, haptics, both, or neither?
+     -- Sound effects, and haptics both depending on platform support.
+
+  Match Flow
+  28. What should happen when someone wins: celebration, summary sheet, auto-reset option, save match, continue anyway?
+    -- Celebration, with an option to start a new game.
+
+  29. Should the app automatically detect a winner based on rules?
+    -- Yes.
+
+  30. Should completed matches be saved automatically?
+    -- Yes.
+
+  31. Should users be able to pause/resume a match later?
+    -- No.
+
+  32. Should the app support multiple saved scoreboards or only one active match?
+    -- Only one active game.
+
+  33. Should there be a match setup screen, or should the app open directly into a ready-to-use scoreboard?
+    -- There should be a set up screen.
+
+  History And Stats
+  34. Do you want match history?
+    -- Yes.
+
+  35. Should users be able to edit/delete past matches?
+    -- Yes.
+
+  36. Should stats be lightweight or deep?
+    -- lightweight.  Just track the player's names, and the scores they had.  There can be a a message like player 1 won.
+
+  37. What stats matter most: wins, losses, streaks, points scored, point differential, match duration, comeback tracking?
+    -- The names of each player, and their scores.
+
+  38. Should history be searchable/filterable by player, game type, or date?
+    -- No.
+
+  39. Should the app export results as text, CSV, image, or share sheet?
+    -- No.  The app should be saving its data using SwiftData.
+
+  Customization
+  40. Should users create game presets?
+    -- No.
+
+  41. What presets should ship by default?
+    -- None.  Users set each game from scratch in a game setup dialog.
+
+  42. Should the app allow custom themes?
+    -- No.
+
+  43. Do you want light/dark mode only, or custom scoreboard colors too?
+    -- light / dark mode.  The user should be able to select light, dark mode, or system default.
+
+  44. Should each player side be visually distinct with custom colors?
+    -- One player's name should be colored in Orange, and the other one in Blue.
+
+  45. Should text size/layout be adjustable for viewing across a room?
+    -- No.
+
+  Persistence And Sync
+  46. Should data stay only on device?
+    -- No.  Use SwiftData for persistence.
+
+  47. Should it use iCloud sync?
+    -- Yes.
+
+  48. Should it support multiple devices viewing/editing the same match?
+    -- No.
+
+  49. Should the app work completely offline?
+    -- Yes.
+
+  50. Do you care about backup/restore/export?
+    -- No.  The app should get its data from iCloud sync.
+
+  Apple Platform Features
+  51. Should it use Live Activities / Dynamic Island for an active match?
+    -- No.
+
+  52. Should it support widgets showing recent match stats or active score?
+    -- No.
+
+  53. Should it support Apple Watch scoring?
+    -- No.
+
+  54. Should it support Shortcuts/Siri commands?
+    -- No.
+
+  55. Should it support StandBy-style display?
+    -- No.
+
+  56. Should it support accessibility features like VoiceOver-first scoring, Reduce Motion, larger text, and high contrast?
+    -- No.
+
+  App Personality
+  57. Should the app feel minimalist and professional, playful and energetic, sports-broadcast polished, or something else?
+    -- Minimalist and professional.
+
+  58. Are there apps whose look or feel you like?
+    -- I'm not aware of any off the top of my head.
+
+  59. Are there apps in this genre you dislike, and why?
+    -- No.
+
+  60. Should the app have a name/brand identity, or keep the existing project identity for now?
+    -- Keep existing project identity for now.
+
+  Monetization / Scope
+  61. Is this a personal app, App Store app, or portfolio-quality app?
+    -- Personal app.
+
+  62. Should we avoid any monetization features entirely?
+    -- No monetization features needed for this app.
+
+  63. If App Store-bound, should we design for future premium features?
+    -- This app will not be available in the App Store.
+
+  64. Do you want this first version to be intentionally focused, or should we build a broad foundation from the start?
+    -- Focused.
+
+  Technical Direction
+  65. Are you comfortable using SwiftData for match/player persistence?
+    -- Yes.
+
+  66. Should we avoid CloudKit for now unless explicitly needed?
+    -- No, we should use iCloud Sync.  This will require the use of CloudKit.
+
+  67. Do you want unit tests for scoring rules and match state?
+    -- Not right away.
+
+  68. Should we support localization from the beginning?
+    -- Yes.  Add a string catalog.
+
+  69. Should we design the code as feature folders, for example Scoreboard, Players, History, Settings?
+    -- Yes, have code for each feature in a separate folder.
+
+  70. Should I prioritize modern iOS 26 APIs even if that means the app only runs on the newest OS?
+    -- Yes.  The app should be optimized for Liquid Glass.
+
