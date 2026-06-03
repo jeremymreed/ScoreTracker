@@ -1,24 +1,21 @@
-//
-//  ContentView.swift
-//  ScoreTracker
-//
-//  Created by Jeremy M. Reed on 5/25/26.
-//
-
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        TabView {
+            Tab("Play", systemImage: "gamecontroller") {
+                SetupView()
+            }
+            Tab("History", systemImage: "clock") {
+                HistoryView()
+            }
         }
-        .padding()
+        .tint(.blue)
     }
 }
 
 #Preview {
     ContentView()
+        .modelContainer(for: [GameRecord.self, RoundRecord.self], inMemory: true)
 }

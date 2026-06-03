@@ -1,11 +1,5 @@
-//
-//  ScoreTrackerApp.swift
-//  ScoreTracker
-//
-//  Created by Jeremy M. Reed on 5/25/26.
-//
-
 import SwiftUI
+import SwiftData
 
 @main
 struct ScoreTrackerApp: App {
@@ -13,5 +7,6 @@ struct ScoreTrackerApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: [GameRecord.self, RoundRecord.self])
     }
 }
