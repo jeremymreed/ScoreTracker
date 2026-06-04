@@ -71,6 +71,29 @@ struct GameView: View {
         .sensoryFeedback(.success, trigger: session.gameOver) { _, newValue in
             newValue
         }
+        .alert(
+            "Round \(session.currentRound) of \(session.config.roundCount) Complete",
+            isPresented: Bindable(session).showRoundEndDialog
+        ) {
+            if session.currentRound < session.config.roundCount {
+                Button("Start Round \(session.currentRound + 1)") {
+                    session.startNextRound()
+                }
+                Button("End Game") {
+                    session.declareWinnerFromScores()
+                }
+            } else {
+                Button("View Results") {
+                    session.declareWinnerFromScores()
+                }
+            }
+        } message: {
+            if session.currentRound < session.config.roundCount {
+                Text("Ready for the next round?")
+            } else {
+                Text("Final round complete!")
+            }
+        }
     }
 
     private func saveAndDismiss() {

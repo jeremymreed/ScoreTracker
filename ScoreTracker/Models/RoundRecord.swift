@@ -6,6 +6,7 @@ final class RoundRecord {
     var roundNumber: Int
     var player1Score: Int
     var player2Score: Int
+    var game: GameRecord?
 
     init(roundNumber: Int, player1Score: Int, player2Score: Int) {
         self.roundNumber = roundNumber

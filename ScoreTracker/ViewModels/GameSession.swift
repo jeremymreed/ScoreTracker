@@ -14,6 +14,7 @@ final class GameSession {
     var isTimerRunning: Bool = false
     var gameOver: Bool = false
     var winner: String?
+    var showRoundEndDialog: Bool = false
     private(set) var roundHistory: [(p1: Int, p2: Int)] = []
 
     private var timerTask: Task<Void, Never>?
@@ -26,12 +27,12 @@ final class GameSession {
     }
 
     func startGame() {
-        guard config.mode == .timedRounds, !isTimerRunning else { return }
+        guard config.mode == .timedRounds, !isTimerRunning, !showRoundEndDialog else { return }
         startRoundTimer()
     }
 
     func addScore(toPlayer player: Int, amount: Int) {
-        guard !gameOver else { return }
+        guard !gameOver, !showRoundEndDialog else { return }
         if player == 1 {
             player1Score += amount
         } else {
@@ -57,6 +58,13 @@ final class GameSession {
         isTimerRunning = false
         gameOver = true
         self.winner = winner
+    }
+
+    func startNextRound() {
+        showRoundEndDialog = false
+        currentRound += 1
+        timeRemaining = config.roundDuration
+        startRoundTimer()
     }
 
     func cancel() {
@@ -99,18 +107,13 @@ final class GameSession {
                 timeRemaining -= 1
             }
             guard !Task.isCancelled else { return }
-            advanceRound()
+            roundExpired()
         }
     }
 
-    private func advanceRound() {
+    private func roundExpired() {
+        isTimerRunning = false
         roundHistory.append((p1: player1Score, p2: player2Score))
-        if currentRound >= config.roundCount {
-            declareWinnerFromScores()
-        } else {
-            currentRound += 1
-            timeRemaining = config.roundDuration
-            startRoundTimer()
-        }
+        showRoundEndDialog = true
     }
 }
